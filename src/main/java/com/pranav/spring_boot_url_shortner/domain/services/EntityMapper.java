@@ -29,4 +29,6 @@ public class EntityMapper {
     public UserDto toUserDto(User user) {
         return new UserDto(user.getId(), user.getName());
     }
+
+//    public ShortUrlDto toShortUrlDto
 }
