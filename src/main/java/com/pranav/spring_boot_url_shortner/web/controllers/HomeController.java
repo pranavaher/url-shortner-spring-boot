@@ -2,6 +2,7 @@ package com.pranav.spring_boot_url_shortner.web.controllers;
 
 import com.pranav.spring_boot_url_shortner.ApplicationProperties;
 import com.pranav.spring_boot_url_shortner.domain.entities.ShortUrl;
+import com.pranav.spring_boot_url_shortner.domain.entities.User;
 import com.pranav.spring_boot_url_shortner.domain.exceptions.ShortUrlNotFoundException;
 import com.pranav.spring_boot_url_shortner.domain.models.CreateShortUrlCmd;
 import com.pranav.spring_boot_url_shortner.domain.models.ShortUrlDto;
@@ -30,9 +31,12 @@ public class HomeController {
 
     private final ShortUrlService shortUrlService;
     private final ApplicationProperties properties;
-    public HomeController(ShortUrlService shortUrlService, ApplicationProperties properties){
+    private final SecurityUtils  securityUtils;
+
+    public HomeController(ShortUrlService shortUrlService, ApplicationProperties properties, SecurityUtils securityUtils){
         this.shortUrlService = shortUrlService;
         this.properties = properties;
+        this.securityUtils = securityUtils;
     }
 
     @GetMapping("/")
@@ -40,6 +44,7 @@ public class HomeController {
 //        List<ShortUrl> shortUrls = shortUrlRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
 //        List<ShortUrl> shortUrls = shortUrlRepository.findByIsPrivateIsFalseOrderByCreatedAtDesc();
 //        List<ShortUrl> shortUrls = shortUrlRepository.findPublicShortUrls();
+        User currentUser = securityUtils.getCurrentUser();
         List<ShortUrlDto> shortUrls = shortUrlService.findPublicShortUrls();
         model.addAttribute("shortUrls", shortUrls);
         model.addAttribute("baseUrl", properties.baseUrl());
@@ -79,6 +84,11 @@ public class HomeController {
 
         ShortUrlDto shortUrlDto = shortUrlDtoOptional.get();
         return "redirect:" + shortUrlDto.originalUrl();
+    }
+
+    @GetMapping("/login")
+    String loginForm() {
+        return "login";
     }
 
     @GetMapping("/about")
